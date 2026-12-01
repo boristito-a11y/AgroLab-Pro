@@ -1,0 +1,85 @@
+name: agrosavia
+
+services:
+  # 1. Base de Datos PostgreSQL
+  postgres-db:
+    image: postgres:16
+    container_name: agrosavia-postgres-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "12345"
+      POSTGRES_DB: agrosavia_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agrosavia_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - agrolab-network
+
+  # 2. Microservicio de Cultivos
+  cultivos-service:
+    build: ./cultivos-service
+    container_name: agrosavia-cultivos-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/agrosavia_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: "12345"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - agrolab-network
+
+  # 3. Microservicio del Agente (IA)
+  agente-service:
+    build: ./agente-service
+    container_name: agrosavia-agente-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/agrosavia_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: "12345"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}  # se toma de tu variable de entorno, no escribir la clave aqui
+      # LLM intercambiable (formato OpenAI). Sin definirlas se usa Gemini con GEMINI_API_KEY.
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.0-flash}
+      LLM_API_KEY: ${LLM_API_KEY:-${GEMINI_API_KEY:-}}
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - agrolab-network
+
+  # 4. Frontend Web
+  web-frontend:
+    build: ./web-frontend
+    container_name: agrosavia-web-frontend
+    ports:
+      - "8080:8080"
+    environment:
+      SERVICIOS_CULTIVOS_URL: http://cultivos-service:8081
+      SERVICIOS_AGENTE_URL: http://agente-service:8082
+    depends_on:
+      - cultivos-service
+      - agente-service
+    restart: on-failure
+    networks:
+      - agrolab-network
+
+networks:
+  agrolab-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

@@ -1,0 +1,245 @@
+/* AgroSavia: "Raíces de Arequipa". Estilos compartidos por todas las plantillas.
+   La paleta de Tailwind se remapea en /js/tailwind-theme.js. */
+
+:root {
+  --sillar: #F2EEE5;        /* fondo, como la piedra de las casonas */
+  --sillar-claro: #FBF8F2;  /* superficie de tarjetas */
+  --terracota: #A65332;
+  --terracota-oscuro: #8A4126;
+  --campina: #536B43;       /* accion principal */
+  --campina-oscuro: #42563A;
+  --oliva: #6B8E23;
+  --oliva-suave: #C9D9A6;   /* opcion activa del menu */
+  --ceniza: #A9A69E;
+  --rojo: #C7463D;
+  --amarillo: #E9AD42;
+  --carbon: #292D2B;
+  --tinta-suave: #5E605A;
+  --linea: #E4DCCD;
+  --sombra: 0 1px 3px rgba(0, 0, 0, .08);
+  --sombra-alta: 0 10px 24px rgba(60, 40, 20, .12);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+body {
+  font-family: "Source Sans 3", system-ui, sans-serif !important;
+  font-size: 15px;
+  color: var(--carbon);
+  background: var(--sillar) !important;
+  transition: none !important;
+}
+.bg-day, .bg-night, .app-bg { background: var(--sillar) !important; }
+h1, h2, h3, h4, .titulo { font-family: "Manrope", sans-serif; color: var(--carbon); letter-spacing: -0.01em; }
+.frame h1 { font-size: 1.9rem !important; line-height: 1.2 !important; font-weight: 800 !important; }
+
+/* ---------- Estructura: barra lateral + contenido ---------- */
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.side {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; padding: 22px 14px 18px;
+  background: linear-gradient(180deg, #B05B37 0%, var(--terracota) 45%, var(--terracota-oscuro) 100%);
+  color: #fff;
+}
+.side-marca { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 26px; color: #fff; text-decoration: none; font-family: "Manrope", sans-serif; font-weight: 800; font-size: 1.6rem; }
+.side-marca img { width: 76px; height: 76px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.25)); transition: transform .4s; }
+.side-marca:hover img { transform: rotate(-4deg) scale(1.05); }
+.side-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; margin: 2px 0; border-radius: 10px;
+  color: #FFF4EC; font-weight: 600; font-size: 1rem; text-decoration: none;
+  transition: background-color .2s, transform .2s, color .2s;
+  animation: entrarIzq .45s both;
+}
+.side-item i { font-size: 1.1rem; width: 20px; text-align: center; }
+.side-item:hover { background: rgba(255, 255, 255, .12); transform: translateX(4px); }
+.side-item.activo { background: var(--oliva-suave); color: var(--carbon); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.side-item:nth-of-type(2) { animation-delay: .05s; } .side-item:nth-of-type(3) { animation-delay: .1s; }
+.side-item:nth-of-type(4) { animation-delay: .15s; } .side-item:nth-of-type(5) { animation-delay: .2s; }
+.side-pie { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.2); }
+.side-usuario { display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-weight: 600; }
+.side-avatar { width: 34px; height: 34px; border-radius: 50%; background: #F5E9DE; color: var(--terracota-oscuro); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; flex: none; }
+.side-salir { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border-radius: 10px; background: none; border: 0; color: #FFF4EC; font-weight: 600; cursor: pointer; }
+.side-salir:hover { background: rgba(255,255,255,.12); }
+.badge-num { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--amarillo); color: var(--carbon); font-size: .72rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Contenido: papel de sillar con el Misti en acuarela arriba y el muro y los andenes abajo */
+.frame {
+  position: relative; min-width: 0; min-height: 100vh; padding: 20px 32px 230px; isolation: isolate;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(ellipse at 85% 75%, rgba(222,206,178,.35), transparent 55%),
+    var(--sillar);
+}
+.frame::before {
+  content: ""; position: absolute; top: -10px; right: 0; width: 70%; height: 250px; z-index: -1;
+  background: url("/img/misti-acuarela.svg") right top / auto 100% no-repeat;
+  animation: aparecer 1.4s ease-out both;
+}
+.frame::after {
+  content: ""; position: fixed; left: 240px; right: 0; bottom: 0; height: 240px; z-index: -1; pointer-events: none;
+  background: url("/img/suelo-arequipa.svg") center bottom / cover no-repeat;
+  animation: subirSuelo 1.2s ease-out both;
+}
+@keyframes aparecer { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes subirSuelo { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+.side { background-image: url("/img/muro-lateral.svg"), linear-gradient(180deg, #B05B37 0%, var(--terracota) 45%, var(--terracota-oscuro) 100%); background-size: 100% auto, auto; background-position: center bottom, 0 0; background-repeat: no-repeat; }
+
+.side-menu-btn { display: none; }
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  /* Celular: barra verde con logo y boton de menu, como en la version movil del disenio */
+  .side { position: sticky; top: 0; z-index: 40; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px; gap: 4px; background: var(--campina) !important; }
+  .side-marca { flex-direction: row; font-size: 1.3rem; margin: 0; }
+  .side-marca img { width: 40px; height: 40px; }
+  .side-menu-btn { display: flex; margin-left: auto; background: none; border: 0; color: #fff; font-size: 2rem; cursor: pointer; }
+  .side-item, .side-pie { display: none; }
+  .side.abierto .side-item { display: flex; width: 100%; }
+  .side.abierto .side-pie { display: block; width: 100%; margin: 6px 0 0; }
+  .side-usuario { display: flex; }
+  .frame { padding: 16px 16px 160px; }
+  .frame::before { width: 100%; opacity: .7; }
+  .frame::after { left: 0; height: 150px; }
+}
+
+/* ---------- Animaciones de la pagina ---------- */
+@keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes entrarIzq { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(107, 142, 35, .55); } 50% { box-shadow: 0 0 0 6px rgba(107, 142, 35, 0); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes brillo { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.frame > div > *, .frame > section, .frame > form { animation: subir .55s both; }
+.frame > div > *:nth-child(2) { animation-delay: .07s; } .frame > div > *:nth-child(3) { animation-delay: .14s; }
+.frame > div > *:nth-child(4) { animation-delay: .21s; } .frame > div > *:nth-child(5) { animation-delay: .28s; }
+.cascada > * { animation: subir .5s both; }
+.cascada > *:nth-child(2) { animation-delay: .08s; } .cascada > *:nth-child(3) { animation-delay: .16s; }
+.cascada > *:nth-child(4) { animation-delay: .24s; } .cascada > *:nth-child(5) { animation-delay: .32s; }
+.punto-vivo { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--oliva); animation: latido 1.8s infinite; vertical-align: middle; }
+.girando { display: inline-block; animation: girar 1s linear infinite; }
+
+/* ---------- Encabezados y barra superior ---------- */
+.pagina-cabecera { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: 120px; padding: 10px 0 22px; }
+.pagina-cabecera p { color: var(--tinta-suave); margin-top: 4px; font-size: 1.02rem; }
+.barra-sup { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0 14px; font-weight: 700; }
+.barra-sup .vivo { font-size: .9rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+/* ---------- Tarjetas ---------- */
+.tarjeta {
+  background: var(--sillar-claro); border: 1px solid var(--linea); border-radius: 10px;
+  box-shadow: var(--sombra); padding: 18px 20px;
+  transition: transform .25s, box-shadow .25s;
+}
+.tarjeta:hover { transform: translateY(-2px); box-shadow: var(--sombra-alta); }
+.tarjeta-titulo { font-family: "Manrope", sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--carbon); }
+.tarjeta-verde { background: #EEF1E2; border-color: #D3DCBB; }
+.foto { border-radius: 8px; object-fit: cover; width: 100%; display: block; }
+.contador { display: flex; flex-direction: column; gap: 2px; }
+.contador i { font-size: 1.4rem; }
+.contador strong { font-family: "Manrope", sans-serif; font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+
+/* Cajas y tablas de Tailwind en paginas sin plantilla propia */
+.frame [class*="bg-white/"], .frame .bg-white { background: var(--sillar-claro) !important; }
+.frame .rounded-3xl, .frame .rounded-2xl { border-radius: 10px !important; }
+.frame table { border-collapse: separate; border-spacing: 0; width: 100%; }
+.frame table thead tr, .frame table thead th {
+  background: linear-gradient(180deg, #B45E3A, var(--terracota)) !important; color: #fff !important; font-weight: 700;
+}
+.frame table thead th:first-child { border-top-left-radius: 8px; }
+.frame table thead th:last-child { border-top-right-radius: 8px; }
+.frame table tbody td { border-bottom: 1px solid var(--linea); }
+.frame table tbody tr { transition: background-color .2s; }
+.frame table tbody tr:hover { background: #F3EBDD; }
+
+/* Insignias de estado */
+.insignia { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: .8rem; font-weight: 700; }
+.insignia-pendiente { background: #F8DFA6; color: #6E4A06; }
+.insignia-activa { background: #C9D9A6; color: #2F4220; }
+.insignia-peligro { background: #F2C3BE; color: #8A2620; }
+.insignia-gris { background: #DEDAD2; color: #4A4A45; }
+
+/* ---------- Botones ---------- */
+.btn-principal, .btn-secundario, .btn-peligro {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 22px; border-radius: 7px;
+  font-weight: 700; font-size: .98rem; cursor: pointer; text-decoration: none;
+  transition: transform .15s, box-shadow .2s, background-color .2s;
+}
+.btn-principal:hover, .btn-secundario:hover, .btn-peligro:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+.btn-principal:active, .btn-secundario:active, .btn-peligro:active { transform: translateY(1px); box-shadow: none; }
+.btn-principal { background: var(--campina); color: #fff; border: 1px solid var(--campina); }
+.btn-principal:hover { background: var(--campina-oscuro); }
+.btn-secundario { background: var(--sillar-claro); color: var(--campina); border: 1.5px solid var(--campina); }
+.btn-peligro { background: var(--sillar-claro); color: var(--rojo); border: 1.5px solid var(--rojo); }
+.btn-peligro:hover { background: #FBEAE8; }
+.btn-principal:disabled { background: var(--ceniza); border-color: var(--ceniza); cursor: not-allowed; transform: none; }
+.icono-btn { width: 34px; height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; transition: background-color .2s, transform .2s; }
+.icono-btn:hover { background: #EFE6D7; transform: scale(1.08); }
+
+/* ---------- Formularios ---------- */
+.campo-etiqueta { display: block; font-size: .92rem; font-weight: 700; color: var(--carbon); margin-bottom: 6px; }
+.campo-caja { position: relative; }
+.campo {
+  width: 100%; min-height: 44px; padding: 0 40px 0 12px; font-size: 1rem;
+  background: #fff; border: 1px solid #D8CFBE !important; border-radius: 7px; color: var(--carbon);
+  transition: border-color .2s, box-shadow .2s;
+}
+.campo-icono-izq { padding-left: 42px; }
+.campo-caja > i.izq { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--tinta-suave); }
+.campo-unidad { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--tinta-suave); pointer-events: none; }
+.campo:user-invalid { border: 2px solid var(--rojo) !important; background: #FFF6F5; }
+.campo-ayuda { font-size: .82rem; color: var(--tinta-suave); margin-top: 5px; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-color: #D8CFBE; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--oliva) !important; outline-offset: 0; box-shadow: 0 0 0 4px rgba(107,142,35,.15) !important; }
+:focus-visible { outline: 2px solid var(--oliva); outline-offset: 2px; }
+::-webkit-scrollbar-thumb { background: #CBBFA9 !important; border-radius: 6px !important; }
+
+/* Indicador "analizando" al enviar una lectura */
+.analizando { display: none; }
+body.enviando .analizando { display: flex; }
+body.enviando .no-analizando { display: none; }
+.anillo { width: 64px; height: 64px; border-radius: 50%; border: 6px solid #E4DCCD; border-top-color: var(--campina); animation: girar 1s linear infinite; }
+
+/* ---------- Acceso ---------- */
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--sillar); overflow: hidden; }
+.auth { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+.auth-foto {
+  background:
+    url("https://images.unsplash.com/photo-1787929759010-a1983da804fb?w=1200&q=75&auto=format") center 40% / cover no-repeat,
+    url("/img/campo.webp") center / cover no-repeat;
+  animation: acercar 18s ease-out both;
+}
+.auth-form { position: relative; isolation: isolate; }
+.auth-form::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 200px; z-index: -1;
+  background: url("/img/suelo-arequipa.svg") 30% bottom / cover no-repeat; opacity: .75;
+}
+.auth-nombre, .auth-lema { font-family: "Playfair Display", Georgia, serif !important; }
+@keyframes acercar { from { transform: scale(1.12); } to { transform: none; } }
+.auth-form {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px;
+  background: radial-gradient(circle at 80% 100%, #E9E0CF 0, transparent 55%), var(--sillar);
+}
+.auth-form > * { animation: subir .6s both; }
+.auth-form > *:nth-child(2) { animation-delay: .1s; } .auth-form > *:nth-child(3) { animation-delay: .2s; } .auth-form > *:nth-child(4) { animation-delay: .3s; }
+.auth-logo { width: 120px; height: 120px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.18)); }
+.auth-nombre { font-family: "Manrope", sans-serif; font-size: 3rem; font-weight: 800; color: #2F4A2B; line-height: 1; margin-top: 8px; }
+.auth-lema { font-style: italic; font-size: 1.25rem; color: var(--tinta-suave); text-align: center; margin: 10px 0 26px; }
+.auth-form form { width: 100%; max-width: 360px; }
+.auth-ojo { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--tinta-suave); font-size: 1.15rem; cursor: pointer; padding: 6px; }
+@media (max-width: 900px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth-foto { min-height: 220px; }
+}
+
+/* Estado vacio: icono que flota suave + texto, para que la tarjeta no se vea pelada */
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.vacio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 170px; text-align: center; color: var(--tinta-suave); padding: 12px; }
+.vacio > i { font-size: 2.6rem; color: var(--oliva); opacity: .75; animation: flotar 3s ease-in-out infinite; }
+.vacio strong { color: var(--carbon); font-size: 1.02rem; }
+
+/* Barras del panel admin (graficos) */
+.grafico { position: relative; height: 260px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,18 @@
+# Compilados de Maven: pueden contener configuracion con claves
+target/
+
+# Claves y variables locales: nunca se suben
+.env
+*.env
+*.key
+
+# Archivos del sistema y de editores
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Respaldos y empaquetados
+*.zip
+*.log

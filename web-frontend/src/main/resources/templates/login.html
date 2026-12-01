@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSavia - Iniciar sesión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices3)}"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices3)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+</head>
+<body>
+<main class="auth">
+    <section class="auth-foto" aria-label="Cultivos de papa al pie del volcán Misti, Arequipa"></section>
+
+    <section class="auth-form">
+        <img th:src="@{/img/logo.svg}" src="/img/logo.svg" alt="" class="auth-logo">
+        <h1 class="auth-nombre">AgroSavia</h1>
+        <p class="auth-lema">Cultivos más fuertes,<br>campo más vivo</p>
+
+        <form th:action="@{/login}" method="post">
+            <div th:if="${param.error}" class="mb-4 rounded-lg bg-red-100 text-red-800 px-4 py-3 text-sm" role="alert">
+                Usuario o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.
+            </div>
+            <div th:if="${param.logout}" class="mb-4 rounded-lg bg-green-100 text-green-900 px-4 py-3 text-sm" role="status">
+                Cerraste sesión correctamente.
+            </div>
+
+            <label for="username" class="sr-only">Usuario</label>
+            <div class="campo-caja mb-4">
+                <i class="bi bi-person izq" aria-hidden="true"></i>
+                <input type="text" id="username" name="username" required autocomplete="username" autofocus
+                       placeholder="Usuario" class="campo campo-icono-izq" style="min-height:50px">
+            </div>
+
+            <label for="password" class="sr-only">Contraseña</label>
+            <div class="campo-caja mb-6">
+                <i class="bi bi-lock izq" aria-hidden="true"></i>
+                <input type="password" id="password" name="password" required autocomplete="current-password"
+                       placeholder="Contraseña" class="campo campo-icono-izq" style="min-height:50px">
+                <button type="button" class="auth-ojo" aria-label="Mostrar contraseña"
+                        onclick="const c=document.getElementById('password');c.type=c.type==='password'?'text':'password';this.setAttribute('aria-label',c.type==='password'?'Mostrar contraseña':'Ocultar contraseña')">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <button type="submit" class="btn-principal w-full" style="min-height:52px;font-size:1.15rem">Ingresar</button>
+            <p class="text-center text-sm text-gray-600 mt-6">¿Necesitas una cuenta? Pídela al administrador.</p>
+        </form>
+    </section>
+</main>
+</body>
+</html>

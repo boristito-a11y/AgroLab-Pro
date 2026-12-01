@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSavia - Análisis de Cultivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices3)}"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; transition: background 2s ease; }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices3)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+</head>
+<body class="bg-day min-h-screen flex flex-col relative">
+
+
+<div class="shell">
+    <aside class="side" aria-label="Navegación principal">
+        <a href="/dashboard" class="side-marca"><img th:src="@{/img/logo.svg}" src="/img/logo.svg" alt="">AgroSavia</a>
+        <button type="button" class="side-menu-btn" aria-label="Abrir menú" aria-expanded="false" onclick="const a=this.closest('.side').classList.toggle('abierto');this.setAttribute('aria-expanded',a)"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <a href="/dashboard" class="side-item"><i class="bi bi-house-door-fill" aria-hidden="true"></i>Inicio</a>
+        <a href="/zonas" class="side-item"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Mis zonas</a>
+        <a href="/cultivos/nuevo" class="side-item activo" aria-current="page"><i class="bi bi-flower1" aria-hidden="true"></i>Cultivos</a>
+        <a href="/historial" class="side-item"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i>Lecturas</a>
+        <a href="/alertas" class="side-item"><i class="bi bi-bell-fill" aria-hidden="true"></i>Alertas<span class="badge-num" th:if="${alertasPendientes != null and alertasPendientes > 0}" th:text="${alertasPendientes}">0</span></a>
+        <div class="side-pie">
+            <div class="side-usuario"><span class="side-avatar" th:text="${#strings.isEmpty(usuarioActual)} ? 'U' : ${#strings.toUpperCase(#strings.substring(usuarioActual,0,1))}">U</span><span th:text="${usuarioActual}">usuario</span></div>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="side-salir"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Salir</button></form>
+        </div>
+    </aside>
+    <main class="frame">
+        <div class="barra-sup">
+            <a href="/zonas" class="flex items-center gap-2"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span th:text="${zonaActiva != null} ? ${zonaActiva.provincia} + ', ' + ${zonaActiva.departamento} : 'Registra tu zona'">Arequipa, Arequipa</span><i class="bi bi-chevron-down text-xs" aria-hidden="true"></i></a>
+            <span class="vivo"><span class="punto-vivo" aria-hidden="true"></span>Clima en vivo · <span id="ultimaActualizacion" class="reloj">--:--</span><button type="button" class="icono-btn" onclick="location.reload()" aria-label="Actualizar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></span>
+            <script>(function r(){document.querySelectorAll('.reloj').forEach(e=>e.textContent=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'}));setTimeout(r,30000);})();</script>
+        </div><!--fin-barra-sup-->
+
+        <div class="pagina-cabecera">
+            <h1 class="flex items-center gap-3"><a href="/dashboard" aria-label="Volver al inicio" class="icono-btn"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>Registrar lectura</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4 items-stretch cascada">
+            <form th:action="@{/cultivos/{id}/lectura(id=${cultivo['id']})}" method="post" class="tarjeta"
+                  onsubmit="document.body.classList.add('enviando')">
+                <input type="hidden" name="tipoCultivo" th:value="${cultivo['tipo']}">
+                <input type="hidden" name="faseCultivo" th:value="${cultivo['fase']}">
+
+                <div th:if="${error != null}" class="rounded-lg bg-red-100 text-red-800 px-4 py-3 mb-4" role="alert">
+                    <p class="font-bold">No se pudo completar el análisis</p>
+                    <p class="text-sm" th:text="${error}"></p>
+                </div>
+
+                <p class="campo-etiqueta">Cultivo</p>
+                <p class="campo flex items-center gap-2 font-semibold mb-1"><i class="bi bi-flower1 text-green-700" aria-hidden="true"></i><span th:text="${cultivo['nombre']}">Papa</span></p>
+                <p class="campo-ayuda mb-4" th:text="${cultivo['tipo']} + ' · Fase: ' + ${cultivo['fase']}">Tubérculo · Fase: Crecimiento</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+                    <div>
+                        <label for="temperatura" class="campo-etiqueta">Temperatura (°C)</label>
+                        <div class="campo-caja"><i class="bi bi-thermometer-half izq text-red-600" aria-hidden="true"></i>
+                            <input type="number" step="0.1" id="temperatura" name="temperatura" required min="-30" max="60"
+                                   th:value="${climaTemp != null ? climaTemp : ''}" class="campo campo-icono-izq" placeholder="18.5"></div>
+                    </div>
+                    <div>
+                        <label for="humedadAmbiental" class="campo-etiqueta">Humedad ambiental (%)</label>
+                        <div class="campo-caja"><i class="bi bi-droplet-fill izq text-green-600" aria-hidden="true"></i>
+                            <input type="number" step="0.1" id="humedadAmbiental" name="humedadAmbiental" required min="0" max="100"
+                                   th:value="${climaHum != null ? climaHum : ''}" class="campo campo-icono-izq" placeholder="62"></div>
+                    </div>
+                    <div>
+                        <label for="humedadSuelo" class="campo-etiqueta">Humedad del suelo (%)</label>
+                        <div class="campo-caja"><i class="bi bi-moisture izq text-orange-700" aria-hidden="true"></i>
+                            <input type="number" step="0.1" id="humedadSuelo" name="humedadSuelo" required min="0" max="100"
+                                   class="campo campo-icono-izq" placeholder="28"></div>
+                    </div>
+                    <div>
+                        <label for="horasDesdeUltimoRiego" class="campo-etiqueta">Horas desde el último riego</label>
+                        <div class="campo-caja"><i class="bi bi-clock izq" aria-hidden="true"></i>
+                            <input type="number" id="horasDesdeUltimoRiego" name="horasDesdeUltimoRiego" required min="0"
+                                   class="campo campo-icono-izq" placeholder="36"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-principal w-full mt-6" style="min-height:48px">
+                    <span class="no-analizando"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Analizar con IA</span>
+                    <span class="analizando items-center gap-2"><i class="bi bi-arrow-repeat girando" aria-hidden="true"></i> Analizando…</span>
+                </button>
+            </form>
+
+            <section class="tarjeta grid grid-cols-1 sm:grid-cols-2 gap-4" style="padding:0;overflow:hidden">
+                <img th:src="@{/img/campo.webp}" src="/img/campo.webp" alt="Cultivo de papa al pie del volcán Misti" class="foto h-full min-h-[220px]" style="border-radius:0">
+                <div class="p-5 flex flex-col justify-center" aria-live="polite">
+                    <div class="no-analizando flex-col">
+                        <h2 class="tarjeta-titulo">Antes de analizar</h2>
+                        <p class="mt-2 text-gray-700">Revisa que los datos coincidan con lo que mediste en tu cultivo.</p>
+                        <p th:if="${zonaClima != null}" class="text-sm text-gray-600 mt-4">La temperatura y la humedad ambiental vienen del clima de <span th:text="${zonaClima.provincia}">Arequipa</span>. Corrígelas si mediste otro valor.</p>
+                    </div>
+                    <div class="analizando flex-col items-start gap-4">
+                        <h2 class="tarjeta-titulo">Tus datos se están analizando…</h2>
+                        <p class="text-gray-700">En unos segundos recibirás la recomendación para tu cultivo.</p>
+                        <span class="anillo" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    <script>
+        function actualizarFondo() {
+            const hour = new Date().getHours(); const body = document.body;
+            if (hour >= 6 && hour < 18) { body.classList.remove('bg-night'); body.classList.add('bg-day'); }
+            else { body.classList.remove('bg-day'); body.classList.add('bg-night'); }
+        }
+        actualizarFondo(); setInterval(actualizarFondo, 60000);
+    </script>
+    </main>
+</div>
+</body>
+</html>

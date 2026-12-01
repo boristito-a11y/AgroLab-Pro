@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AgroSavia">
+  <defs>
+    <clipPath id="cuenco"><path d="M7 30 L21 16 L27 20 L32 9 L37 20 L43 16 L57 30 C57 47 46 58 32 58 C18 58 7 47 7 30 Z"/></clipPath>
+  </defs>
+  <path d="M7 30 L21 16 L27 20 L32 9 L37 20 L43 16 L57 30 C57 47 46 58 32 58 C18 58 7 47 7 30 Z" fill="#FFFFFF"/>
+  <g clip-path="url(#cuenco)">
+    <path d="M0 37 C16 31 48 31 64 37 L64 64 L0 64 Z" fill="#9CCB8E"/>
+    <path d="M2 43 C18 37 46 37 62 43 M2 49 C18 43 46 43 62 49 M4 55 C20 49 44 49 60 55" stroke="#1E4636" stroke-width="2" fill="none"/>
+  </g>
+  <path d="M28 18 L32 9 L36 18 L33.5 16.5 L32 19 L30.5 16.5 Z" fill="#FFFFFF" stroke="#1E4636" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M32 52 C22 44 21 31 32 23 C43 31 42 44 32 52 Z" fill="#9CCB8E" stroke="#1E4636" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M32 26 L32 50 M32 36 L26.5 31.5 M32 42 L37.5 37.5" stroke="#1E4636" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M7 30 L21 16 L27 20 L32 9 L37 20 L43 16 L57 30 C57 47 46 58 32 58 C18 58 7 47 7 30 Z" fill="none" stroke="#1E4636" stroke-width="3.2" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" preserveAspectRatio="xMaxYMin slice">
+  <defs>
+    <filter id="acuarela" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="7" result="ruido"/>
+      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="9"/>
+      <feGaussianBlur stdDeviation="0.6"/>
+    </filter>
+    <linearGradient id="volcan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A89585"/>
+      <stop offset="1" stop-color="#D9CBBA"/>
+    </linearGradient>
+    <linearGradient id="lejos" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9BBAA"/>
+      <stop offset="1" stop-color="#E8DFD2"/>
+    </linearGradient>
+    <linearGradient id="sombra" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8F7B6B" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#8F7B6B" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="desvanecer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".55" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="borde"><rect width="900" height="320" fill="url(#desvanecer)"/></mask>
+  </defs>
+  <g filter="url(#acuarela)" mask="url(#borde)" opacity=".85">
+    <!-- cerros lejanos -->
+    <path d="M120 250 L250 170 L330 200 L420 150 L470 175 L520 160 L560 190 L900 175 L900 320 L120 320 Z" fill="url(#lejos)"/>
+    <!-- Misti -->
+    <path d="M380 290 L560 70 Q600 40 640 70 L840 290 Z" fill="url(#volcan)"/>
+    <path d="M600 52 L640 70 L840 290 L700 290 Z" fill="url(#sombra)"/>
+    <!-- nieve de la cumbre -->
+    <path d="M545 88 L562 68 Q600 38 638 68 L655 86 L640 98 L628 88 L612 104 L598 90 L584 106 L570 94 L558 102 Z" fill="#FBF8F2"/>
+    <!-- Pichu Pichu a la derecha -->
+    <path d="M720 240 L780 175 L810 190 L850 160 L900 185 L900 290 L700 290 Z" fill="#CBB9A6" opacity=".8"/>
+    <!-- campina al pie -->
+    <path d="M300 300 Q520 262 900 275 L900 320 L300 320 Z" fill="#B8C48E" opacity=".55"/>
+  </g>
+</svg>

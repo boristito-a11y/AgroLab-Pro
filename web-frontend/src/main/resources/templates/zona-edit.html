@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSavia - Editar Zona</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices3)}"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; transition: background 2s ease; overflow-x: hidden; }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices3)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+</head>
+<body class="bg-day min-h-screen flex flex-col relative">
+
+
+    <div class="shell">
+    <aside class="side" aria-label="Navegación principal">
+        <a href="/dashboard" class="side-marca"><img th:src="@{/img/logo.svg}" src="/img/logo.svg" alt="">AgroSavia</a>
+        <button type="button" class="side-menu-btn" aria-label="Abrir menú" aria-expanded="false" onclick="const a=this.closest('.side').classList.toggle('abierto');this.setAttribute('aria-expanded',a)"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <a href="/dashboard" class="side-item"><i class="bi bi-house-door-fill" aria-hidden="true"></i>Inicio</a>
+        <a href="/zonas" class="side-item activo" aria-current="page"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Mis zonas</a>
+        <a href="/cultivos/nuevo" class="side-item"><i class="bi bi-flower1" aria-hidden="true"></i>Cultivos</a>
+        <a href="/historial" class="side-item"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i>Lecturas</a>
+        <a href="/alertas" class="side-item"><i class="bi bi-bell-fill" aria-hidden="true"></i>Alertas<span class="badge-num" th:if="${alertasPendientes != null and alertasPendientes > 0}" th:text="${alertasPendientes}">0</span></a>
+        <div class="side-pie">
+            <div class="side-usuario"><span class="side-avatar" th:text="${#strings.isEmpty(usuarioActual)} ? 'U' : ${#strings.toUpperCase(#strings.substring(usuarioActual,0,1))}">U</span><span th:text="${usuarioActual}">usuario</span></div>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="side-salir"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Salir</button></form>
+        </div>
+    </aside>
+    <main class="frame">
+        <div class="barra-sup">
+            <a href="/zonas" class="flex items-center gap-2"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span th:text="${zonaActiva != null} ? ${zonaActiva.provincia} + ', ' + ${zonaActiva.departamento} : 'Registra tu zona'">Arequipa, Arequipa</span><i class="bi bi-chevron-down text-xs" aria-hidden="true"></i></a>
+            <span class="vivo"><span class="punto-vivo" aria-hidden="true"></span>Clima en vivo · <span id="ultimaActualizacion" class="reloj">--:--</span><button type="button" class="icono-btn" onclick="location.reload()" aria-label="Actualizar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></span>
+            <script>(function r(){document.querySelectorAll('.reloj').forEach(e=>e.textContent=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'}));setTimeout(r,30000);})();</script>
+        </div><!--fin-barra-sup-->
+
+        <div class="pagina-cabecera">
+            <div>
+                <h1 class="flex items-center gap-3"><a href="/zonas" aria-label="Volver a mis zonas" class="icono-btn"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>Editar zona</h1>
+                <p>Actualiza la información de tu zona.</p>
+            </div>
+        </div>
+
+        <form id="formZona" th:action="@{/zonas/editar/{id}(id=${zona.id})}" method="post" class="tarjeta flex flex-col md:flex-row gap-6 cascada" style="padding:18px">
+            <img th:src="@{/img/campo.webp}" src="/img/campo.webp" alt="" class="foto md:w-[190px] h-[200px] flex-none">
+            <div class="flex-1">
+                <h2 class="tarjeta-titulo mb-4">Información de la zona</h2>
+                <input type="hidden" id="departamento" name="departamento" value="Arequipa">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+                    <div>
+                        <label class="campo-etiqueta">Departamento</label>
+                        <p class="campo flex items-center" style="background:#F6F1E7">Arequipa</p>
+                    </div>
+                    <div>
+                        <label for="provincia" class="campo-etiqueta">Provincia <span class="text-red-600">*</span></label>
+                        <select id="provincia" name="provincia" required onchange="actualizarCoordenadas()" class="campo">
+                            <option value="" disabled >Selecciona una provincia</option>
+                            <option th:each="p : ${provincias}" th:value="${p.nombre}" th:text="${p.nombre}"
+                                    th:selected="${p.nombre == zona.provincia}"
+                                    th:attr="data-lat=${p.latitud},data-lon=${p.longitud}">Arequipa</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="latitud" class="campo-etiqueta">Latitud <span class="text-red-600">*</span></label>
+                        <input type="number" step="any" id="latitud" name="latitud" required class="campo" placeholder="-16.3983" th:value="${zona.latitud}">
+                    </div>
+                    <div>
+                        <label for="longitud" class="campo-etiqueta">Longitud <span class="text-red-600">*</span></label>
+                        <input type="number" step="any" id="longitud" name="longitud" required class="campo" placeholder="-71.5421" th:value="${zona.longitud}">
+                    </div>
+                </div>
+                <p id="coordenadasInfo" class="mt-4 rounded-lg px-4 py-3 text-sm flex items-center gap-2" style="background:#F3E6CF">
+                    <i class="bi bi-info-circle-fill text-orange-700" aria-hidden="true"></i>
+                    <span>Las coordenadas se completan al elegir la provincia; puedes ajustarlas con Google Maps. <strong id="coordsText"></strong></span>
+                </p>
+                <div class="flex justify-end gap-3 mt-6">
+                    <a href="/zonas" class="btn-secundario" style="min-width:130px">Cancelar</a>
+                    <button type="submit" id="btnGuardar" class="btn-principal" style="min-width:150px">Guardar cambios</button>
+                </div>
+            </div>
+        </form>
+
+    <script th:inline="javascript">
+        // Las 8 provincias de Arequipa llegan del controlador con data-lat / data-lon.
+        function actualizarCoordenadas() {
+            const select = document.getElementById('provincia');
+            const opcion = select.options[select.selectedIndex];
+            if (!opcion || !opcion.dataset || !opcion.dataset.lat) {
+                return;
+            }
+            const lat = parseFloat(opcion.dataset.lat);
+            const lon = parseFloat(opcion.dataset.lon);
+            document.getElementById('latitud').value = lat;
+            document.getElementById('longitud').value = lon;
+            document.getElementById('coordsText').textContent = `Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}`;
+        }
+
+        function actualizarFondo() {
+            const hour = new Date().getHours();
+            const body = document.body;
+            if (hour >= 6 && hour < 18) { body.classList.remove('bg-night'); body.classList.add('bg-day'); }
+            else { body.classList.remove('bg-day'); body.classList.add('bg-night'); }
+        }
+        actualizarFondo();
+    </script>
+    </main>
+</div>
+</body>
+</html>

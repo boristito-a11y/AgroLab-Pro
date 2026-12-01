@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSavia - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices3)}"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; transition: background 2s ease; }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices3)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+</head>
+<body class="bg-day min-h-screen">
+
+    <div class="shell">
+    <aside class="side" aria-label="Navegación principal">
+        <a href="/admin/dashboard" class="side-marca"><img th:src="@{/img/logo.svg}" src="/img/logo.svg" alt="">AgroSavia</a>
+        <button type="button" class="side-menu-btn" aria-label="Abrir menú" aria-expanded="false" onclick="const a=this.closest('.side').classList.toggle('abierto');this.setAttribute('aria-expanded',a)"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <a href="/admin/dashboard" class="side-item activo" aria-current="page"><i class="bi bi-house-door-fill" aria-hidden="true"></i>Panel</a>
+        <a href="/admin/usuarios" class="side-item"><i class="bi bi-people-fill" aria-hidden="true"></i>Agricultores</a>
+        <a href="/admin/alertas" class="side-item"><i class="bi bi-bell-fill" aria-hidden="true"></i>Alertas</a>
+        <a href="/admin/reportes" class="side-item"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i>Reportes</a>
+        <div class="side-pie">
+            <div class="side-usuario"><span class="side-avatar" th:text="${#strings.isEmpty(usuarioActual)} ? 'U' : ${#strings.toUpperCase(#strings.substring(usuarioActual,0,1))}">U</span><span th:text="${usuarioActual}">usuario</span></div>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="side-salir"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Salir</button></form>
+        </div>
+    </aside>
+    <main class="frame">
+        <div class="barra-sup">
+            <a href="/admin/dashboard" class="flex items-center gap-2"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>Región Arequipa</span></a>
+            <span class="vivo"><span class="punto-vivo" aria-hidden="true"></span>Clima en vivo · <span id="ultimaActualizacion" class="reloj">--:--</span><button type="button" class="icono-btn" onclick="location.reload()" aria-label="Actualizar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></span>
+            <script>(function r(){document.querySelectorAll('.reloj').forEach(e=>e.textContent=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'}));setTimeout(r,30000);})();</script>
+        </div><!--fin-barra-sup-->
+
+        <div class="pagina-cabecera">
+            <div>
+                <h1>Panel del administrador</h1>
+                <p>Resumen general del sistema.</p>
+            </div>
+            <a href="/admin/reportes" class="btn-secundario"><i class="bi bi-download" aria-hidden="true"></i>Descargar reporte PDF</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 cascada">
+            <section class="tarjeta flex items-center gap-4">
+                <span class="w-14 h-14 rounded-lg bg-green-100 text-green-700 flex items-center justify-center text-3xl flex-none" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                <div><p class="font-semibold">Agricultores</p><p class="text-3xl font-extrabold titulo" th:text="${totalAgricultores}">128</p></div>
+            </section>
+            <section class="tarjeta flex items-center gap-4">
+                <span class="w-14 h-14 rounded-lg bg-green-100 text-green-600 flex items-center justify-center text-3xl flex-none" aria-hidden="true"><i class="bi bi-flower1"></i></span>
+                <div><p class="font-semibold">Cultivos</p><p class="text-3xl font-extrabold titulo" th:text="${totalCultivos}">6</p></div>
+            </section>
+            <section class="tarjeta flex items-center gap-4">
+                <span class="w-14 h-14 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-3xl flex-none" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></span>
+                <div><p class="font-semibold">Alertas rechazadas</p><p class="text-3xl font-extrabold titulo" th:text="${alertasRechazadas}">7</p></div>
+            </section>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-4 mb-4 cascada">
+            <section class="tarjeta">
+                <h2 class="tarjeta-titulo">Cultivos por provincia</h2>
+                <div class="grafico mt-3"><canvas id="graficoProvincias" aria-label="Cultivos por provincia"></canvas></div>
+            </section>
+            <section class="tarjeta">
+                <h2 class="tarjeta-titulo">Alertas rechazadas por provincia</h2>
+                <div th:if="${alertasRechazadas == 0}" class="vacio" style="min-height:260px"><i class="bi bi-check2-circle" aria-hidden="true"></i><strong>Ninguna alerta rechazada</strong><span>Los agricultores aceptaron todas las alertas enviadas.</span></div>
+                <div th:if="${alertasRechazadas > 0}" class="grafico mt-3"><canvas id="graficoAlertasRojas" aria-label="Alertas rechazadas por provincia"></canvas></div>
+            </section>
+        </div>
+
+        <section class="tarjeta cascada" style="padding:0;overflow:hidden">
+            <h2 class="tarjeta-titulo px-5 pt-4 pb-3">Últimas alertas enviadas</h2>
+            <div th:if="${#lists.isEmpty(ultimasAlertas)}" class="vacio"><i class="bi bi-megaphone" aria-hidden="true"></i><strong>Aún no enviaste alertas</strong><a href="/admin/alertas" class="btn-principal mt-2">Enviar alerta</a></div>
+            <table th:if="${not #lists.isEmpty(ultimasAlertas)}" class="text-sm">
+                <thead><tr><th class="px-5 py-2 text-left">Fecha</th><th class="px-3 py-2 text-left">Provincia</th><th class="px-3 py-2 text-left">Acción</th><th class="px-3 py-2 text-left">Mensaje</th></tr></thead>
+                <tbody>
+                    <tr th:each="a : ${ultimasAlertas}">
+                        <td class="px-5 py-2 whitespace-nowrap" th:text="${a.fecha}">28/11/2026 16:20</td>
+                        <td class="px-3 py-2" th:text="${a.provincia}">Arequipa</td>
+                        <td class="px-3 py-2"><span class="insignia insignia-activa" th:text="${a.accion}">Regar</span></td>
+                        <td class="px-3 py-2" th:text="${a.mensaje}">Helada esta noche</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        // Graficos del panel: barras y dona que se dibujan con animacion al cargar.
+        (function () {
+            if (typeof Chart === 'undefined') return;
+            const provincias = /*[[${provincias}]]*/ [];
+            const cultivos = /*[[${cultivosPorProvincia}]]*/ {};
+            const rechazadas = /*[[${alertasRechazadasPorProvincia}]]*/ {};
+            Chart.defaults.font.family = '"Source Sans 3", sans-serif';
+            Chart.defaults.color = '#5E605A';
+            const verdes = ['#536B43', '#6B8E23', '#A7C957', '#3F6835', '#86A64E', '#C9D9A6', '#42563A', '#9DB86A'];
+
+            new Chart(document.getElementById('graficoProvincias'), {
+                type: 'bar',
+                data: { labels: provincias, datasets: [{ label: 'Cultivos', data: provincias.map(p => Number(cultivos[p]) || 0), backgroundColor: verdes, borderRadius: 4, maxBarThickness: 38 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    animation: { duration: 1100, easing: 'easeOutBack' },
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#ECE4D6' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            const lienzoDona = document.getElementById('graficoAlertasRojas');
+            if (lienzoDona) new Chart(lienzoDona, {
+                type: 'doughnut',
+                data: { labels: provincias, datasets: [{ data: provincias.map(p => Number(rechazadas[p]) || 0), backgroundColor: ['#3F6835', '#A7C957', '#E9AD42', '#A65332', '#6B8E23', '#C9D9A6', '#C7463D', '#A9A69E'], borderColor: '#FBF8F2', borderWidth: 2 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '58%',
+                    animation: { animateRotate: true, duration: 1300 },
+                    plugins: { legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 8 } } }
+                }
+            });
+        })();
+    </script>
+    </main>
+</div>
+</body>
+</html>
