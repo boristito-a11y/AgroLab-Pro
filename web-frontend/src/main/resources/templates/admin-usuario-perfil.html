@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgroSavia - Perfil del Agricultor</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script th:src="@{/js/tailwind-theme.js(v=raices4)}"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices5)}"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
         .scroll-lista::-webkit-scrollbar { width: 9px; }
         .scroll-lista::-webkit-scrollbar-thumb { background: #198754; border-radius: 8px; }
     </style>
-    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices4)}">
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices5)}">
     <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 </head>
 <body class="bg-day min-h-screen">
@@ -93,7 +93,7 @@
                                     <span th:if="${h.estado == 'RECHAZADA'}" class="insignia insignia-peligro">Rechazada</span>
                                     <span th:if="${h.estado == 'PENDIENTE'}" class="insignia insignia-pendiente">Pendiente</span>
                                 </div>
-                                <p class="text-xs text-gray-600" th:text="${h.tipoCultivo} + ' · ' + ${h.fecha}">Papa · fecha</p>
+                                <p class="text-xs text-gray-600" th:text="${h.tipoCultivo} + ' · ' + ${h.fecha == null ? '' : #strings.replace(#strings.substring(h.fecha, 0, 16), 'T', ' ')}">Papa · fecha</p>
                                 <p th:if="${h.justificacion != null and !h.justificacion.isEmpty()}" class="text-xs text-red-700" th:text="${h.justificacion}">Motivo</p>
                             </li>
                         </ul>
@@ -111,7 +111,7 @@
                                     <span th:if="${a.estado == 'AUTOMATICA'}" class="insignia insignia-gris">Automática</span>
                                     <span th:if="${a.estado == 'PENDIENTE'}" class="insignia insignia-pendiente">Pendiente</span>
                                 </div>
-                                <p class="text-xs text-gray-600" th:text="${a.provincia} + ' · ' + ${a.fecha}">Arequipa · fecha</p>
+                                <p class="text-xs text-gray-600" th:text="${a.provincia} + ' · ' + ${a.fecha == null ? '' : #strings.replace(#strings.substring(a.fecha, 0, 16), 'T', ' ')}">Arequipa · fecha</p>
                                 <p class="text-sm" th:text="${a.mensaje}">Mensaje</p>
                             </li>
                         </ul>

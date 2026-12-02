@@ -29,6 +29,7 @@ services:
     ports:
       - "8081:8081"
     environment:
+      TZ: America/Lima  # hora local: el contador de 1 minuto se calcula en el navegador
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/agrosavia_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: "12345"
@@ -46,6 +47,7 @@ services:
     ports:
       - "8082:8082"
     environment:
+      TZ: America/Lima  # hora local: el contador de 1 minuto se calcula en el navegador
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/agrosavia_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: "12345"
@@ -68,6 +70,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+      TZ: America/Lima  # hora local: el contador de 1 minuto se calcula en el navegador
       SERVICIOS_CULTIVOS_URL: http://cultivos-service:8081
       SERVICIOS_AGENTE_URL: http://agente-service:8082
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?crea un archivo .env con ADMIN_PASSWORD=tu_clave}

@@ -20,6 +20,7 @@ public class AgenteService implements AgenteUseCase {
     private static final Set<String> ACCIONES_FISICAS =
             Set.of("Regar", "Ventilar", "Proteger del Sol", "Tapar");
     private static final long HORAS_VENTANA_REPETICION = 24;
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final DateTimeFormatter FORMATO_MES = DateTimeFormatter.ofPattern("yyyy-MM");
 
     private final LlmClientPort llmClient;
@@ -57,7 +58,7 @@ public class AgenteService implements AgenteUseCase {
                         "Verifica la humedad y la temperatura actuales antes de insistir.",
                         recomendacionBase.accionSugerida(),
                         ultima.ejecutada() ? "ejecutada" : "recomendada",
-                        ultima.fecha()
+                        ultima.fecha().format(FORMATO_FECHA)
                 );
             }
         }

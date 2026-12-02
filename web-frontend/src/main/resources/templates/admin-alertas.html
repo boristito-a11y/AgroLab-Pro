@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgroSavia - Alertas por Provincia</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script th:src="@{/js/tailwind-theme.js(v=raices4)}"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices5)}"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
         .scroll-alertas::-webkit-scrollbar { width: 10px; }
         .scroll-alertas::-webkit-scrollbar-thumb { background: #198754; border-radius: 8px; }
     </style>
-    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices4)}">
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices5)}">
     <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 </head>
 <body class="bg-day min-h-screen">
@@ -86,7 +86,7 @@
                         <thead><tr><th class="px-5 py-2 text-left">Fecha</th><th class="px-3 py-2 text-left">Provincia</th><th class="px-3 py-2 text-left">Acción</th><th class="px-3 py-2 text-left">Estado</th></tr></thead>
                         <tbody>
                             <tr th:each="a : ${alertas}" th:title="${a.mensaje}">
-                                <td class="px-5 py-2 whitespace-nowrap" th:text="${a.fecha}">28/11/2026</td>
+                                <td class="px-5 py-2 whitespace-nowrap" th:text="${a.fecha == null ? '' : #strings.replace(#strings.substring(a.fecha, 0, 16), 'T', ' ')}">28/11/2026</td>
                                 <td class="px-3 py-2" th:text="${a.provincia}">Arequipa</td>
                                 <td class="px-3 py-2" th:text="${a.accion}">Regar</td>
                                 <td class="px-3 py-2"><span class="insignia insignia-activa">Enviada</span></td>

@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgroSavia - Admin Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script th:src="@{/js/tailwind-theme.js(v=raices4)}"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices5)}"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Poppins', sans-serif; transition: background 2s ease; }
     </style>
-    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices4)}">
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices5)}">
     <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 </head>
 <body class="bg-day min-h-screen">
@@ -79,7 +79,7 @@
                 <thead><tr><th class="px-5 py-2 text-left">Fecha</th><th class="px-3 py-2 text-left">Provincia</th><th class="px-3 py-2 text-left">Acción</th><th class="px-3 py-2 text-left">Mensaje</th></tr></thead>
                 <tbody>
                     <tr th:each="a : ${ultimasAlertas}">
-                        <td class="px-5 py-2 whitespace-nowrap" th:text="${a.fecha}">28/11/2026 16:20</td>
+                        <td class="px-5 py-2 whitespace-nowrap" th:text="${a.fecha == null ? '' : #strings.replace(#strings.substring(a.fecha, 0, 16), 'T', ' ')}">28/11/2026 16:20</td>
                         <td class="px-3 py-2" th:text="${a.provincia}">Arequipa</td>
                         <td class="px-3 py-2"><span class="insignia insignia-activa" th:text="${a.accion}">Regar</span></td>
                         <td class="px-3 py-2" th:text="${a.mensaje}">Helada esta noche</td>

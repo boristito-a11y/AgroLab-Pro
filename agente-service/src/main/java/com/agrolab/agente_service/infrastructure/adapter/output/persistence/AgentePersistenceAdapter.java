@@ -2,6 +2,7 @@ package com.agrolab.agente_service.infrastructure.adapter.output.persistence;
 
 import com.agrolab.agente_service.application.port.output.AgenteRepositoryPort;
 import com.agrolab.agente_service.domain.model.Recomendacion;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -43,7 +44,7 @@ public class AgentePersistenceAdapter implements AgenteRepositoryPort {
 
     @Override
     public List<Recomendacion> findAll() {
-        return repo.findAll().stream().map(this::toDomain).toList();
+        return repo.findAll(Sort.by(Sort.Direction.DESC, "fecha")).stream().map(this::toDomain).toList();
     }
 
     @Override
