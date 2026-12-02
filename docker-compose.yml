@@ -70,6 +70,7 @@ services:
     environment:
       SERVICIOS_CULTIVOS_URL: http://cultivos-service:8081
       SERVICIOS_AGENTE_URL: http://agente-service:8082
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?crea un archivo .env con ADMIN_PASSWORD=tu_clave}
     depends_on:
       - cultivos-service
       - agente-service

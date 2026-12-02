@@ -49,7 +49,7 @@ h1, h2, h3, h4, .titulo { font-family: "Manrope", sans-serif; color: var(--carbo
   padding: 10px 14px; margin: 2px 0; border-radius: 10px;
   color: #FFF4EC; font-weight: 600; font-size: 1rem; text-decoration: none;
   transition: background-color .2s, transform .2s, color .2s;
-  animation: entrarIzq .45s both;
+  animation: entrarIzq .45s backwards;
 }
 .side-item i { font-size: 1.1rem; width: 20px; text-align: center; }
 .side-item:hover { background: rgba(255, 255, 255, .12); transform: translateX(4px); }
@@ -108,10 +108,10 @@ h1, h2, h3, h4, .titulo { font-family: "Manrope", sans-serif; color: var(--carbo
 @keyframes latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(107, 142, 35, .55); } 50% { box-shadow: 0 0 0 6px rgba(107, 142, 35, 0); } }
 @keyframes girar { to { transform: rotate(360deg); } }
 @keyframes brillo { from { background-position: -200% 0; } to { background-position: 200% 0; } }
-.frame > div > *, .frame > section, .frame > form { animation: subir .55s both; }
+.frame > div > *, .frame > section, .frame > form { animation: subir .55s backwards; }
 .frame > div > *:nth-child(2) { animation-delay: .07s; } .frame > div > *:nth-child(3) { animation-delay: .14s; }
 .frame > div > *:nth-child(4) { animation-delay: .21s; } .frame > div > *:nth-child(5) { animation-delay: .28s; }
-.cascada > * { animation: subir .5s both; }
+.cascada > * { animation: subir .5s backwards; }
 .cascada > *:nth-child(2) { animation-delay: .08s; } .cascada > *:nth-child(3) { animation-delay: .16s; }
 .cascada > *:nth-child(4) { animation-delay: .24s; } .cascada > *:nth-child(5) { animation-delay: .32s; }
 .punto-vivo { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--oliva); animation: latido 1.8s infinite; vertical-align: middle; }
@@ -236,6 +236,32 @@ body.enviando .no-analizando { display: none; }
 .vacio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 170px; text-align: center; color: var(--tinta-suave); padding: 12px; }
 .vacio > i { font-size: 2.6rem; color: var(--oliva); opacity: .75; animation: flotar 3s ease-in-out infinite; }
 .vacio strong { color: var(--carbon); font-size: 1.02rem; }
+
+/* Clima del inicio: los datos bajan de linea si no caben */
+.clima { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.clima-dato { display: flex; align-items: center; gap: 14px; }
+.clima-foto { width: auto; flex: 1 1 140px; min-width: 120px; max-width: 260px; height: 84px; margin-left: auto; }
+.contador { min-width: 0; overflow-wrap: anywhere; }
+.clima-foto, .foto-zona { object-position: center 78%; } /* el campo esta abajo; arriba suele haber cielo o cerro */
+.foto-mini { width: 38px; height: 38px; border-radius: 50%; flex: none; }
+.foto-zona { width: 92px; height: 60px; flex: none; }
+.foto-chip-mini { display: inline-block; width: 22px; height: 22px; border-radius: 50%; vertical-align: middle; }
+
+/* Mas vida sin cambiar el disenio */
+.girar-lento { animation: girar 18s linear infinite; }
+.flotar { animation: flotar 3s ease-in-out infinite; }
+@keyframes resaltar { 0% { color: var(--terracota); transform: scale(1.18); } 100% { transform: none; } }
+.cambio { animation: resaltar .9s ease-out; transform-origin: left center; }
+.tarjeta > .foto, .tarjeta .foto { transition: transform .5s ease; }
+.tarjeta:hover > .foto { transform: scale(1.03); }
+.tarjeta tbody tr { animation: subir .45s backwards; }
+.tarjeta tbody tr:nth-child(2) { animation-delay: .06s; } .tarjeta tbody tr:nth-child(3) { animation-delay: .12s; }
+.tarjeta tbody tr:nth-child(4) { animation-delay: .18s; } .tarjeta tbody tr:nth-child(n+5) { animation-delay: .24s; }
+.tarjeta tbody tr:hover .foto { transform: scale(1.12); }
+.btn-principal { position: relative; overflow: hidden; }
+.btn-principal::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); transform: translateX(-110%); }
+.btn-principal:hover::after { transform: translateX(110%); transition: transform .7s; }
+.vacio > i { filter: drop-shadow(0 6px 6px rgba(107,142,35,.25)); }
 
 /* Barras del panel admin (graficos) */
 .grafico { position: relative; height: 260px; }

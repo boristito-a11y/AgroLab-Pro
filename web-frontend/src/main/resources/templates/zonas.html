@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgroSavia - Mis Zonas</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script th:src="@{/js/tailwind-theme.js(v=raices3)}"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices4)}"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
         .table-container::-webkit-scrollbar-thumb { background: #198754; border-radius: 4px; }
         .fila-zona.seleccionada { background-color: #ecfdf5; border-left: 6px solid #10b981; }
     </style>
-    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices3)}">
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices4)}">
     <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 </head>
 <body class="bg-day min-h-screen relative">
@@ -62,7 +62,7 @@
                     <tbody>
                         <tr th:each="zona : ${zonas}" th:with="activa=${zonaSeleccionadaId != null and #strings.toString(zona.id) == #strings.toString(zonaSeleccionadaId)}">
                             <td class="px-5 py-4 font-semibold text-base" th:style="${activa} ? 'box-shadow: inset 5px 0 0 #6B8E23' : 'box-shadow: inset 5px 0 0 #E4DCCD'"
-                                th:text="'Zona ' + ${zona.provincia}">Zona Arequipa</td>
+><span class="flex items-center gap-4"><img th:with="f=${@fotos.provincia(zona.provincia)}" th:src="${f.url()}" th:title="${f.credito()}" src="/img/campo.webp" onerror="this.onerror=null;this.src='/img/campo.webp'" alt="" class="foto foto-zona"><span th:text="'Zona ' + ${zona.provincia}">Zona Arequipa</span></span></td>
                             <td class="px-3 py-4" th:text="${zona.provincia}">Arequipa</td>
                             <td class="px-3 py-4">
                                 <span th:if="${activa}" class="insignia insignia-activa" style="padding:5px 14px">Activa</span>

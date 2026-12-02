@@ -1,6 +1,7 @@
 package com.agrolab.web_frontend.config;
 
 import com.agrolab.web_frontend.client.UsuarioClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -63,18 +64,23 @@ public class SecurityConfig {
     /**
      * Autenticación contra PostgreSQL.
      *
-     * - admin/admin123 se mantiene como única cuenta de administración en memoria.
+     * - "admin" es la única cuenta de administración en memoria; su contraseña llega por
+     *   ADMIN_PASSWORD y, si está vacía, nadie puede entrar como admin.
      * - Cualquier otro usuario se busca en la tabla "usuarios" a través del
      *   microservicio de cultivos, por lo que los agricultores registrados
      *   desde el panel de administración son los únicos que pueden iniciar sesión.
      */
     @Bean
     public UserDetailsService userDetailsService(UsuarioClient usuarioClient,
-                                                 PasswordEncoder passwordEncoder) {
+                                                 PasswordEncoder passwordEncoder,
+                                                 @Value("${admin.password}") String adminPassword) {
         return username -> {
             if ("admin".equals(username)) {
+                if (adminPassword.isBlank()) {
+                    throw new UsernameNotFoundException("ADMIN_PASSWORD no está definida");
+                }
                 return User.withUsername("admin")
-                        .password(passwordEncoder.encode("admin123"))
+                        .password(passwordEncoder.encode(adminPassword))
                         .roles("ADMIN")
                         .build();
             }

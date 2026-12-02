@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgroSavia - Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script th:src="@{/js/tailwind-theme.js(v=raices3)}"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices4)}"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
     <style>
         body { font-family: 'Poppins', sans-serif; transition: background 2s ease; overflow-x: hidden; }
     </style>
-    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices3)}">
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices4)}">
     <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 </head>
 <body class="bg-day min-h-screen relative">
@@ -42,13 +42,12 @@
 
 
         <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 mb-4 cascada">
-            <section class="tarjeta flex items-center gap-6">
+            <section class="tarjeta clima">
                 <th:block th:if="${zonaPrincipal != null}">
-                    <i class="bi bi-sun-fill text-4xl text-yellow-500" aria-hidden="true"></i>
-                    <div><p class="text-2xl font-bold titulo whitespace-nowrap" id="tempDisplay" th:text="${zonaPrincipal.temperatura} + ' °C'">19.4 °C</p><p class="text-sm">Temperatura</p></div>
-                    <span class="w-px h-12 bg-gray-300" aria-hidden="true"></span>
-                    <i class="bi bi-droplet-fill text-3xl text-green-700" aria-hidden="true"></i>
-                    <div><p class="text-2xl font-bold titulo whitespace-nowrap" id="humDisplay" th:text="${zonaPrincipal.humedad} + ' %'">59 %</p><p class="text-sm">Humedad</p></div>
+                    <div class="clima-dato"><i class="bi bi-sun-fill text-4xl text-yellow-500 girar-lento" aria-hidden="true"></i><div><p class="text-2xl font-bold titulo whitespace-nowrap" id="tempDisplay" th:text="${zonaPrincipal.temperatura} + ' °C'">19.4 °C</p><p class="text-sm">Temperatura</p></div></div>
+                    <div class="clima-dato"><i class="bi bi-droplet-fill text-3xl text-green-700 flotar" aria-hidden="true"></i><div><p class="text-2xl font-bold titulo whitespace-nowrap" id="humDisplay" th:text="${zonaPrincipal.humedad} + ' %'">59 %</p><p class="text-sm">Humedad</p></div></div>
+                    <span id="climaSimulado" class="insignia insignia-pendiente" th:hidden="${zonaPrincipal.simulado != true}">Simulado</span>
+                    <img th:with="f=${@fotos.provincia(zonaPrincipal.provincia)}" th:src="${f.url()}" th:title="${f.credito()}" src="/img/campo.webp" onerror="this.onerror=null;this.src='/img/campo.webp'" th:alt="'Campos de ' + ${zonaPrincipal.provincia}" alt="" class="foto clima-foto">
                 </th:block>
                 <p th:if="${zonaPrincipal == null}">Registra tu zona para ver el clima en vivo. <a href="/zonas/nuevo" class="font-bold text-green-700">Registrar zona</a></p>
             </section>
@@ -68,7 +67,7 @@
                     <a th:if="${#lists.isEmpty(cultivos)}" href="/cultivos/nuevo" class="btn-principal">Registrar mi primer cultivo</a>
                 </div>
                 <div th:if="${ultimaLectura != null}" class="flex gap-4 mt-3">
-                    <img th:src="@{/img/campo.webp}" src="/img/campo.webp" alt="" class="foto w-[96px] h-[110px] flex-none">
+                    <img th:with="f=${@fotos.cultivo(cultivoUltima)}" th:src="${f.url()}" th:title="${f.credito()}" src="/img/campo.webp" onerror="this.onerror=null;this.src='/img/campo.webp'" alt="" class="foto w-[96px] h-[110px] flex-none">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <p class="text-2xl font-extrabold titulo" th:text="${ultimaLectura['accionSugerida']}">Regar</p>
@@ -114,7 +113,7 @@
                     <thead><tr><th class="px-5 py-2 text-left">Cultivo</th><th class="px-3 py-2 text-left">Tipo</th><th class="px-3 py-2 text-left">Fase</th><th class="px-3 py-2"><span class="sr-only">Acción</span></th></tr></thead>
                     <tbody>
                         <tr th:each="cultivo : ${cultivos}">
-                            <td class="px-5 py-2 font-semibold"><i class="bi bi-flower1 text-green-700 mr-2" aria-hidden="true"></i><span th:text="${cultivo.nombre}">Papa</span></td>
+                            <td class="px-5 py-2 font-semibold"><span class="flex items-center gap-3"><img th:with="f=${@fotos.cultivo(cultivo.nombre)}" th:src="${f.url()}" th:title="${f.credito()}" src="/img/campo.webp" onerror="this.onerror=null;this.src='/img/campo.webp'" alt="" class="foto foto-mini"><span th:text="${cultivo.nombre}">Papa</span></span></td>
                             <td class="px-3 py-2" th:text="${cultivo.tipo}">Tubérculo</td>
                             <td class="px-3 py-2" th:text="${cultivo.fase}">Crecimiento</td>
                             <td class="px-3 py-2 text-right"><a th:href="@{/cultivos/{id}/lectura(id=${cultivo.id})}" class="font-bold text-green-700">Registrar lectura</a></td>
@@ -156,27 +155,38 @@
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     animation: { duration: 1200, easing: 'easeOutQuart' },
-                    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } } },
+                    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } } },
                     scales: { y: { beginAtZero: true, grid: { color: '#ECE4D6' } }, x: { grid: { display: false } } }
                 }
             });
         })();
 
-        // Clima en vivo: se refresca cada 30 segundos desde Open-Meteo.
-        const zonaLat = /*[[${zonaPrincipal != null ? zonaPrincipal.latitud : null}]]*/ null;
-        const zonaLon = /*[[${zonaPrincipal != null ? zonaPrincipal.longitud : null}]]*/ null;
+        // Clima en vivo: cada 5 s se pide al servidor, que entrega el real o el simulado.
+        function ponerClima(id, valor) {
+            const e = document.getElementById(id);
+            if (!e || e.textContent === valor) return;
+            e.textContent = valor;
+            e.classList.remove('cambio'); void e.offsetWidth; e.classList.add('cambio');
+        }
         async function actualizarClima() {
             try {
-                const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${zonaLat}&longitude=${zonaLon}&current=temperature_2m,relative_humidity_2m`);
-                const data = await r.json();
-                if (data.current) {
-                    document.getElementById('tempDisplay').textContent = data.current.temperature_2m + ' °C';
-                    document.getElementById('humDisplay').textContent = data.current.relative_humidity_2m + ' %';
-                    document.getElementById('ultimaActualizacion').textContent = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
-                }
+                const c = await (await fetch('/clima')).json();
+                if (c.temperatura === undefined) return;
+                ponerClima('tempDisplay', c.temperatura + ' °C');
+                ponerClima('humDisplay', c.humedad + ' %');
+                document.getElementById('climaSimulado').hidden = !c.simulado;
             } catch (e) { console.error('Error al actualizar clima:', e); }
         }
-        if (zonaLat && zonaLon) { actualizarClima(); setInterval(actualizarClima, 30000); }
+        if (document.getElementById('tempDisplay')) setInterval(actualizarClima, 5000);
+        // Los contadores suben desde cero al cargar.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.contador strong').forEach(e => {
+            const fin = Number(e.textContent), inicio = performance.now();
+            if (fin) requestAnimationFrame(function paso(t) {
+                const p = Math.min(1, (t - inicio) / 900);
+                e.textContent = Math.round(fin * p);
+                if (p < 1) requestAnimationFrame(paso);
+            });
+        });
     </script>
     </main>
 </div>

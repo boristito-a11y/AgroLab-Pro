@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSavia - Simulador de clima</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-theme.js(v=raices4)}"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; transition: background 2s ease; }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=raices4)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+</head>
+<body class="bg-day min-h-screen">
+    <div class="shell">
+    <aside class="side" aria-label="Navegación principal">
+        <a href="/admin/dashboard" class="side-marca"><img th:src="@{/img/logo.svg}" src="/img/logo.svg" alt="">AgroSavia</a>
+        <button type="button" class="side-menu-btn" aria-label="Abrir menú" aria-expanded="false" onclick="const a=this.closest('.side').classList.toggle('abierto');this.setAttribute('aria-expanded',a)"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <a href="/admin/dashboard" class="side-item"><i class="bi bi-house-door-fill" aria-hidden="true"></i>Panel</a>
+        <a href="/admin/usuarios" class="side-item"><i class="bi bi-people-fill" aria-hidden="true"></i>Agricultores</a>
+        <a href="/admin/alertas" class="side-item"><i class="bi bi-bell-fill" aria-hidden="true"></i>Alertas</a>
+        <a href="/admin/reportes" class="side-item"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i>Reportes</a>
+        <div class="side-pie">
+            <div class="side-usuario"><span class="side-avatar" th:text="${#strings.isEmpty(usuarioActual)} ? 'U' : ${#strings.toUpperCase(#strings.substring(usuarioActual,0,1))}">U</span><span th:text="${usuarioActual}">usuario</span></div>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="side-salir"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Salir</button></form>
+        </div>
+    </aside>
+    <main class="frame">
+        <div class="barra-sup">
+            <a href="/admin/dashboard" class="flex items-center gap-2"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>Región Arequipa</span></a>
+            <span class="vivo"><span class="punto-vivo" aria-hidden="true"></span>Clima en vivo · <span id="ultimaActualizacion" class="reloj">--:--</span><button type="button" class="icono-btn" onclick="location.reload()" aria-label="Actualizar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></span>
+            <script>(function r(){document.querySelectorAll('.reloj').forEach(e=>e.textContent=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'}));setTimeout(r,30000);})();</script>
+        </div><!--fin-barra-sup-->
+
+        <div class="pagina-cabecera">
+            <div>
+                <h1>Simulador de clima</h1>
+                <p>Mueve los controles y el inicio de los agricultores de esa provincia cambia en unos segundos. No modifica el clima real.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 cascada">
+            <section th:each="p : ${provincias}" th:with="s=${simulados.get(p)}" class="tarjeta simulador" th:attr="data-provincia=${p}" style="padding:0;overflow:hidden">
+                <img th:with="f=${@fotos.provincia(p)}" th:src="${f.url()}" th:title="${f.credito()}" src="/img/campo.webp" onerror="this.onerror=null;this.src='/img/campo.webp'" alt="" class="foto h-[120px]" style="border-radius:0">
+                <div class="p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="tarjeta-titulo" th:text="${p}">Arequipa</h2>
+                        <span class="estado insignia" th:classappend="${s != null} ? 'insignia-pendiente' : 'insignia-activa'" th:text="${s != null} ? 'Simulado' : 'Real'">Real</span>
+                    </div>
+                    <label class="campo-etiqueta">Temperatura: <output class="vt" th:text="${s != null ? s.temperatura : 20}">20</output> °C
+                        <input type="range" class="t w-full accent-green-700" min="-10" max="45" step="0.5" value="20" th:value="${s != null ? s.temperatura : 20}"></label>
+                    <label class="campo-etiqueta">Humedad: <output class="vh" th:text="${s != null ? s.humedad : 50}">50</output> %
+                        <input type="range" class="h w-full accent-green-700" min="0" max="100" value="50" th:value="${s != null ? s.humedad : 50}"></label>
+                    <button type="button" class="real btn-secundario w-full mt-2">Usar clima real</button>
+                </div>
+            </section>
+        </div>
+        <p id="avisoSimulador" class="mt-4 rounded-lg bg-red-100 text-red-800 px-4 py-3" role="alert" hidden>No se pudo guardar. Recarga la página e inténtalo de nuevo.</p>
+
+    <script>
+        document.querySelectorAll('.simulador').forEach(tarjeta => {
+            const t = tarjeta.querySelector('.t'), h = tarjeta.querySelector('.h'), estado = tarjeta.querySelector('.estado');
+            let espera;
+            async function enviar(ruta, datos, simulado) {
+                try {
+                    const r = await fetch(ruta, { method: 'POST', body: new URLSearchParams({ provincia: tarjeta.dataset.provincia, ...datos }) });
+                    if (r.status !== 204) throw new Error(r.status);
+                    estado.textContent = simulado ? 'Simulado' : 'Real';
+                    estado.className = 'estado insignia ' + (simulado ? 'insignia-pendiente' : 'insignia-activa');
+                    document.getElementById('avisoSimulador').hidden = true;
+                } catch (e) { document.getElementById('avisoSimulador').hidden = false; }
+            }
+            [t, h].forEach(c => c.addEventListener('input', () => {
+                tarjeta.querySelector('.vt').textContent = t.value;
+                tarjeta.querySelector('.vh').textContent = h.value;
+                clearTimeout(espera);
+                espera = setTimeout(() => enviar('/admin/simulador', { temperatura: t.value, humedad: h.value }, true), 200);
+            }));
+            tarjeta.querySelector('.real').addEventListener('click', () => { clearTimeout(espera); enviar('/admin/simulador/real', {}, false); });
+        });
+    </script>
+    </main>
+</div>
+</body>
+</html>

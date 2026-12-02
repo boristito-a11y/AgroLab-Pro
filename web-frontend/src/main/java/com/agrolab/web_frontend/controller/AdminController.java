@@ -2,6 +2,7 @@ package com.agrolab.web_frontend.controller;
 
 import com.agrolab.web_frontend.client.AgenteClient;
 import com.agrolab.web_frontend.client.AlertaClient;
+import com.agrolab.web_frontend.client.ClimaClient;
 import com.agrolab.web_frontend.client.CultivoClient;
 import com.agrolab.web_frontend.client.UsuarioClient;
 import com.agrolab.web_frontend.client.ZonaClient;
@@ -17,6 +18,7 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -52,17 +54,20 @@ public class AdminController {
     private final ZonaClient zonaClient;
     private final CultivoClient cultivoClient;
     private final AgenteClient agenteClient;
+    private final ClimaClient climaClient;
 
     public AdminController(UsuarioClient usuarioClient,
                            AlertaClient alertaClient,
                            ZonaClient zonaClient,
                            CultivoClient cultivoClient,
-                           AgenteClient agenteClient) {
+                           AgenteClient agenteClient,
+                           ClimaClient climaClient) {
         this.usuarioClient = usuarioClient;
         this.alertaClient = alertaClient;
         this.zonaClient = zonaClient;
         this.cultivoClient = cultivoClient;
         this.agenteClient = agenteClient;
+        this.climaClient = climaClient;
     }
 
     // ------------------------------------------------------------------
@@ -108,6 +113,33 @@ public class AdminController {
         List<Map<String, Object>> alertasEnviadas = listaSegura(alertaClient::listarAlertas);
         model.addAttribute("ultimasAlertas", alertasEnviadas.subList(0, Math.min(5, alertasEnviadas.size())));
         return "admin-dashboard";
+    }
+
+    // ------------------------------------------------------------------
+    // Simulador de clima (solo para pruebas y exposicion)
+    // ------------------------------------------------------------------
+
+    @GetMapping("/simulador")
+    public String simulador(Model model) {
+        model.addAttribute("provincias", PROVINCIAS);
+        model.addAttribute("simulados", climaClient.simulados());
+        return "admin-simulador";
+    }
+
+    @PostMapping("/simulador")
+    public ResponseEntity<Void> simularClima(@RequestParam String provincia, @RequestParam double temperatura,
+                                             @RequestParam int humedad) {
+        if (!PROVINCIAS.contains(provincia) || !(temperatura >= -30 && temperatura <= 60) || humedad < 0 || humedad > 100) {
+            return ResponseEntity.badRequest().build();
+        }
+        climaClient.simular(provincia, temperatura, humedad);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/simulador/real")
+    public ResponseEntity<Void> usarClimaReal(@RequestParam String provincia) {
+        climaClient.usarReal(provincia);
+        return ResponseEntity.noContent().build();
     }
 
     // ------------------------------------------------------------------

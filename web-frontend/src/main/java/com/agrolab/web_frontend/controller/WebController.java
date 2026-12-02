@@ -2,8 +2,8 @@ package com.agrolab.web_frontend.controller;
 
 import com.agrolab.web_frontend.client.AgenteClient;
 import com.agrolab.web_frontend.client.AlertaClient;
+import com.agrolab.web_frontend.client.ClimaClient;
 import com.agrolab.web_frontend.client.CultivoClient;
-import com.agrolab.web_frontend.client.HttpTiempos;
 import com.agrolab.web_frontend.client.UsuarioClient;
 import com.agrolab.web_frontend.client.ZonaClient;
 import jakarta.servlet.http.HttpSession;
@@ -14,14 +14,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -47,19 +46,20 @@ public class WebController {
     private final AlertaClient alertaClient;
     private final ZonaClient zonaClient;
     private final UsuarioClient usuarioClient;
-    private final RestClient restClient;
+    private final ClimaClient climaClient;
 
     public WebController(CultivoClient cultivoClient,
                          AgenteClient agenteClient,
                          AlertaClient alertaClient,
                          ZonaClient zonaClient,
-                         UsuarioClient usuarioClient) {
+                         UsuarioClient usuarioClient,
+                         ClimaClient climaClient) {
         this.cultivoClient = cultivoClient;
         this.agenteClient = agenteClient;
         this.alertaClient = alertaClient;
         this.zonaClient = zonaClient;
         this.usuarioClient = usuarioClient;
-        this.restClient = RestClient.builder().requestFactory(HttpTiempos.de(5, 10)).build();
+        this.climaClient = climaClient;
     }
 
     @GetMapping("/login")
@@ -110,7 +110,12 @@ public class WebController {
                 .filter(h -> idsCultivos.contains(texto(h.get("cultivoId"))))
                 .sorted((a, b) -> texto(a.get("fecha")).compareTo(texto(b.get("fecha"))))
                 .collect(Collectors.toList());
-        model.addAttribute("ultimaLectura", lecturas.isEmpty() ? null : lecturas.get(lecturas.size() - 1));
+        Map<String, Object> ultima = lecturas.isEmpty() ? null : lecturas.get(lecturas.size() - 1);
+        model.addAttribute("ultimaLectura", ultima);
+        // La recomendacion solo trae el tipo; el nombre del cultivo sirve para elegir su foto.
+        model.addAttribute("cultivoUltima", ultima == null ? null : cultivos.stream()
+                .filter(c -> texto(c.get("id")).equals(texto(ultima.get("cultivoId"))))
+                .map(c -> texto(c.get("nombre"))).findFirst().orElse(null));
         model.addAttribute("lecturasGrafico", lecturas.subList(Math.max(0, lecturas.size() - 8), lecturas.size()));
         model.addAttribute("recomendacionesPendientes", lecturas.stream()
                 .filter(h -> "PENDIENTE".equals(texto(h.get("estado"))) && !esVerdadero(h.get("ejecutada")))
@@ -132,20 +137,7 @@ public class WebController {
         Map<String, Object> zonaPrincipal = zonaSeleccionada(zonas, session);
         if (zonaPrincipal != null) {
             zonaPrincipal = new HashMap<>(zonaPrincipal);
-            try {
-                double lat = ((Number) zonaPrincipal.get("latitud")).doubleValue();
-                double lon = ((Number) zonaPrincipal.get("longitud")).doubleValue();
-                String url = String.format(Locale.US,
-                        "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m",
-                        lat, lon);
-                Map<?, ?> response = restClient.get().uri(url).retrieve().body(Map.class);
-                Map<?, ?> current = response == null ? null : (Map<?, ?>) response.get("current");
-                zonaPrincipal.put("temperatura", current == null ? "--" : current.get("temperature_2m"));
-                zonaPrincipal.put("humedad", current == null ? "--" : current.get("relative_humidity_2m"));
-            } catch (Exception e) {
-                zonaPrincipal.put("temperatura", "--");
-                zonaPrincipal.put("humedad", "--");
-            }
+            zonaPrincipal.putAll(climaClient.actual(zonaPrincipal));
             model.addAttribute("zonaPrincipal", zonaPrincipal);
             model.addAttribute("zonaLat", zonaPrincipal.get("latitud"));
             model.addAttribute("zonaLon", zonaPrincipal.get("longitud"));
@@ -183,6 +175,14 @@ public class WebController {
         return "redirect:/dashboard";
     }
 
+    /** Clima de la zona activa, para refrescar el inicio sin recargar la pagina. */
+    @GetMapping("/clima")
+    @ResponseBody
+    public Map<String, Object> clima(HttpSession session, Authentication authentication) {
+        Map<String, Object> zona = zonaSeleccionada(zonasDe(usuario(authentication)), session);
+        return zona == null ? Map.of() : climaClient.actual(zona);
+    }
+
     @GetMapping("/cultivos/{id}/lectura")
     public String mostrarFormularioLectura(@PathVariable Long id, Model model,
                                            HttpSession session, Authentication authentication) {
@@ -199,20 +199,12 @@ public class WebController {
         List<Map<String, Object>> zonas = zonasDe(usuario(authentication));
         Map<String, Object> zona = zonaSeleccionada(zonas, session);
         if (zona != null) {
-            try {
-                double lat = ((Number) zona.get("latitud")).doubleValue();
-                double lon = ((Number) zona.get("longitud")).doubleValue();
-                String url = String.format(Locale.US,
-                        "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m",
-                        lat, lon);
-                Map<?, ?> response = restClient.get().uri(url).retrieve().body(Map.class);
-                Map<?, ?> current = response == null ? null : (Map<?, ?>) response.get("current");
-                model.addAttribute("climaTemp", current == null ? "" : current.get("temperature_2m"));
-                model.addAttribute("climaHum", current == null ? "" : current.get("relative_humidity_2m"));
-                model.addAttribute("zonaClima", zona);
-            } catch (Exception e) {
-                model.addAttribute("zonaClima", zona);
+            Map<String, Object> clima = climaClient.actual(zona);
+            if (!ClimaClient.SIN_DATO.equals(clima.get("temperatura"))) {
+                model.addAttribute("climaTemp", clima.get("temperatura"));
+                model.addAttribute("climaHum", clima.get("humedad"));
             }
+            model.addAttribute("zonaClima", zona);
         }
         return "lectura";
     }
@@ -231,6 +223,7 @@ public class WebController {
                     id, tipoCultivo, faseCultivo, temperatura, humedadAmbiental, humedadSuelo, horasDesdeUltimoRiego);
             model.addAttribute("recomendacion", respuesta);
             model.addAttribute("cultivoId", id);
+            model.addAttribute("nombreCultivo", nombreCultivo(id));
             model.addAttribute("motivosCancelacion", MOTIVOS_CANCELACION);
             return "resultado";
         } catch (Exception e) {
@@ -458,6 +451,15 @@ public class WebController {
         String apellido = texto(perfil.get("apellido")).trim();
         String completo = (nombre + " " + apellido).trim();
         return completo.isEmpty() ? username : completo;
+    }
+
+    private String nombreCultivo(Long id) {
+        try {
+            Map<String, Object> cultivo = cultivoClient.obtenerCultivo(id);
+            return cultivo == null ? null : texto(cultivo.get("nombre"));
+        } catch (Exception e) {
+            return null; // sin nombre: se muestra la foto generica
+        }
     }
 
     private List<Map<String, Object>> zonasDe(String username) {
